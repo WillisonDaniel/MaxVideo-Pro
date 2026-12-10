@@ -258,21 +258,43 @@
       bodyOverflow: document.body.style.overflow
     };
 
-    // Unlock any ancestor overflow/clipping that would clip a fixed element
+    // Unlock any ancestor overflow/clipping/stacking context that would trap or clip a fixed element
     state.ancestorsLocked = [];
     let p = container.parentElement;
     while (p && p !== document.body && p !== document.documentElement) {
       const style = window.getComputedStyle(p);
-      if (style.overflow !== 'visible' || style.transform !== 'none' || style.filter !== 'none') {
+      if (
+        style.overflow !== 'visible' ||
+        style.transform !== 'none' ||
+        style.filter !== 'none' ||
+        style.contain !== 'none' ||
+        style.perspective !== 'none' ||
+        style.isolation !== 'auto' ||
+        style.clipPath !== 'none' ||
+        (style.viewTransitionName && style.viewTransitionName !== 'none') ||
+        (style.containerType && style.containerType !== 'normal')
+      ) {
         state.ancestorsLocked.push({
           element: p,
           overflow: p.style.overflow,
           transform: p.style.transform,
-          filter: p.style.filter
+          filter: p.style.filter,
+          contain: p.style.contain,
+          perspective: p.style.perspective,
+          isolation: p.style.isolation,
+          clipPath: p.style.clipPath,
+          viewTransitionName: p.style.viewTransitionName,
+          containerType: p.style.containerType
         });
         p.style.setProperty('overflow', 'visible', 'important');
         p.style.setProperty('transform', 'none', 'important');
         p.style.setProperty('filter', 'none', 'important');
+        p.style.setProperty('contain', 'none', 'important');
+        p.style.setProperty('perspective', 'none', 'important');
+        p.style.setProperty('isolation', 'auto', 'important');
+        p.style.setProperty('clip-path', 'none', 'important');
+        p.style.setProperty('view-transition-name', 'none', 'important');
+        p.style.setProperty('container-type', 'normal', 'important');
       }
       p = p.parentElement;
     }
@@ -332,6 +354,12 @@
       item.element.style.overflow = item.overflow;
       item.element.style.transform = item.transform;
       item.element.style.filter = item.filter;
+      item.element.style.contain = item.contain;
+      item.element.style.perspective = item.perspective;
+      item.element.style.isolation = item.isolation;
+      item.element.style.clipPath = item.clipPath;
+      item.element.style.viewTransitionName = item.viewTransitionName;
+      item.element.style.containerType = item.containerType;
     });
     state.ancestorsLocked = [];
 
