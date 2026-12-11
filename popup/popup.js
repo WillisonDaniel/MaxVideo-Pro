@@ -243,8 +243,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   function updateActivePill(group, attribute, value) {
     const btns = group.querySelectorAll('.pill-btn');
+    const numVal = parseFloat(value);
+    const isNumeric = !isNaN(numVal) && String(numVal) === String(value).trim() || !isNaN(numVal) && /^[0-9.]+$/.test(String(value).trim());
     btns.forEach((b) => {
-      if (b.getAttribute(attribute) === value) {
+      const attrVal = b.getAttribute(attribute);
+      const isMatch = isNumeric ? parseFloat(attrVal) === numVal : attrVal === value;
+      if (isMatch) {
         b.classList.add('active');
       } else {
         b.classList.remove('active');

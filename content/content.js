@@ -472,23 +472,34 @@
     const video = state.activeVideo || getPrimaryVideo();
     if (!video) return;
 
+    const clamped = Math.max(0.1, Math.min(6.0, Number(multiplier) || 1.0));
+
     try {
       if (!state.audioCtx) {
         const AudioContext = window.AudioContext || window.webkitAudioContext;
         state.audioCtx = new AudioContext();
         state.audioSource = state.audioCtx.createMediaElementSource(video);
         state.gainNode = state.audioCtx.createGain();
+        // Soft limiter to prevent harsh clipping when boosting up to 600%
+        state.compressorNode = state.audioCtx.createDynamicsCompressor();
+        state.compressorNode.threshold.value = -3;
+        state.compressorNode.knee.value = 6;
+        state.compressorNode.ratio.value = 12;
+        state.compressorNode.attack.value = 0.003;
+        state.compressorNode.release.value = 0.15;
+
         state.audioSource.connect(state.gainNode);
-        state.gainNode.connect(state.audioCtx.destination);
+        state.gainNode.connect(state.compressorNode);
+        state.compressorNode.connect(state.audioCtx.destination);
       }
 
       if (state.audioCtx.state === 'suspended') {
         state.audioCtx.resume();
       }
 
-      state.gainNode.gain.value = multiplier;
-      state.audioBoost = multiplier;
-      showToast(`Amplificador de Áudio: ${Math.round(multiplier * 100)}%`);
+      state.gainNode.gain.value = clamped;
+      state.audioBoost = clamped;
+      showToast(`Amplificador de Áudio: ${Math.round(clamped * 100)}%`);
     } catch (e) {
       console.warn('AudioContext boost not supported on this video stream (e.g. CORS):', e);
       showToast('Amplificação de áudio bloqueada pelas restrições do player');
@@ -5036,7 +5047,8 @@
             <div class="menu-btns">
               <button class="mini-btn" id="optBoost100">100%</button>
               <button class="mini-btn" id="optBoost200">200%</button>
-              <button class="mini-btn" id="optBoost300">300%</button>
+              <button class="mini-btn" id="optBoost400">400%</button>
+              <button class="mini-btn" id="optBoost600">600%</button>
             </div>
           </div>
         </div>
@@ -5158,9 +5170,14 @@
       setAudioBoost(2.0);
     });
 
-    shadow.getElementById('optBoost300').addEventListener('click', (e) => {
+    shadow.getElementById('optBoost400').addEventListener('click', (e) => {
       e.stopPropagation();
-      setAudioBoost(3.0);
+      setAudioBoost(4.0);
+    });
+
+    shadow.getElementById('optBoost600').addEventListener('click', (e) => {
+      e.stopPropagation();
+      setAudioBoost(6.0);
     });
 
     // Hover fade-in / fade-out: ONLY visible when hovering over the video

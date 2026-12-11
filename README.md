@@ -60,7 +60,7 @@ Um menu elegante em *Shadow DOM* encapsulado surge suavemente ao passar o cursor
 
 ### 🎛️ 7. Controles de Reprodução e Áudio
 * **Controle Universal de Velocidade:** Ajuste fino de 0.25x a 5.0x com atalhos de teclado rápidos (`[` para diminuir e `]` para aumentar).
-* **Amplificador de Volume (Audio Boost):** Aumente o som de vídeos com áudio baixo em até **300%** usando a Web Audio API com ganho limpo e sem ruídos.
+* **Amplificador de Volume (Audio Boost):** Aumente o som de vídeos com áudio baixo em até **600%** usando a Web Audio API com ganho limpo e limitador anti-distorção.
 * **Ajuste de Proporção (Aspect Ratio):**
   * *Ajustar:* Proporção original com barras pretas.
   * *Cortar Barras (Cover):* Zoom inteligente para preencher a tela.
